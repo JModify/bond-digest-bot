@@ -7,7 +7,7 @@ Use one Ubuntu server in **Asia Pacific (Sydney)** (`ap-southeast-2`). Docker Co
 | `service-desk-central` | Caddy serves the static site, manages HTTPS and proxies the public Digest Bot site. | `https://bond-sdc.com` and `https://www.bond-sdc.com` |
 | `digest-bot` | Node.js serves the formatter. Visitors format and download `.eml` files in their own browser. | `https://digest.bond-sdc.com` |
 
-The default deployment uses **Other** processing with ports `80` and `443` for web traffic. Set `DIGEST_GROUP_ADDRESS` in `.env` to show the Microsoft 365 group on the public **Automatic** tab. [Enable Server processing](email-delivery.md) to add the fixed SMTP inbox and SES replies.
+The default deployment uses **Other** processing with ports `80` and `443` for web traffic. Set `DIGEST_GROUP_ADDRESS=bondstaffnews@bond.edu.au` in the existing `.env` to show the Bond Staff News mailbox on the public **Automatic** tab. [Enable Server processing](email-delivery.md) to add the fixed SMTP inbox and SES replies.
 
 ## 1. Launch the EC2 server
 

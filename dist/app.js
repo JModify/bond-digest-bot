@@ -1,4 +1,4 @@
-// Connects the public page to the browser-only formatter and the group address API.
+// Connects the public page to the browser-only formatter and the digest address API.
 
 import { formatDigest, readDigest } from "./core/digest.js";
 import { DEFAULT_PRESET } from "./core/preset.js";
@@ -13,7 +13,7 @@ const fileError = byId("file-error");
 const preview = byId("preview");
 const previewFrame = byId("email-preview");
 const download = byId("download");
-const groupAddress = byId("group-address");
+const digestAddress = byId("group-address");
 const copyAddress = byId("copy-address");
 const automaticFeedback = byId("automatic-feedback");
 const emailType = "message/rfc822";
@@ -164,26 +164,26 @@ for (const type of ["dragover", "drop"]) {
   });
 }
 
-// Automatic shows the Microsoft 365 group address independently of how mail is processed.
-async function loadGroupAddress() {
-  if (groupAddress.value || addressRequest) return;
-  automaticFeedback.textContent = "Loading the group address…";
+// Automatic shows the configured intake address for either processing method.
+async function loadDigestAddress() {
+  if (digestAddress.value || addressRequest) return;
+  automaticFeedback.textContent = "Loading the digest email address…";
   addressRequest = fetch(new URL("api/email", import.meta.url), { cache: "no-store" });
   try {
     const response = await addressRequest;
     if (response.status === 404) {
-      automaticFeedback.textContent = "The Microsoft 365 group address is not configured.";
+      automaticFeedback.textContent = "The digest email address is not configured.";
       return;
     }
-    if (!response.ok) throw new Error("Unable to load the group address");
+    if (!response.ok) throw new Error("Unable to load the digest email address");
     const { groupAddress: address } = await response.json();
-    if (!address) throw new Error("Missing group address");
-    groupAddress.value = address;
+    if (!address) throw new Error("Missing digest email address");
+    digestAddress.value = address;
     automaticFeedback.hidden = true;
     byId("automatic-address").hidden = false;
   } catch {
     automaticFeedback.textContent =
-      "The group address couldn’t be loaded. Open Automatic again to retry.";
+      "The digest email address couldn’t be loaded. Open Automatic again to retry.";
   } finally {
     addressRequest = undefined;
   }
@@ -200,18 +200,18 @@ function showWorkflow() {
       link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (automatic) loadGroupAddress();
+  if (automatic) loadDigestAddress();
 }
 
 copyAddress.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(groupAddress.value);
+    await navigator.clipboard.writeText(digestAddress.value);
     copyAddress.textContent = "Copied";
-    byId("copy-feedback").textContent = "Group address copied.";
+    byId("copy-feedback").textContent = "Digest email address copied.";
   } catch {
-    groupAddress.focus();
-    groupAddress.select();
-    byId("copy-feedback").textContent = "Group address selected.";
+    digestAddress.focus();
+    digestAddress.select();
+    byId("copy-feedback").textContent = "Digest email address selected.";
   }
 });
 window.addEventListener("hashchange", showWorkflow);

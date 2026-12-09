@@ -13,7 +13,7 @@ git -C ../bond-service-desk-central pull --ff-only
 sudo nano .env
 ```
 
-Add `SDC_ADMIN_ENABLED=true` to the existing `.env`. If the name is already present, edit that entry. Leave the existing certificate contact and Microsoft 365 group values in place.
+Add `SDC_ADMIN_ENABLED=true` to the existing `.env`. If the name is already present, edit that entry.
 
 The host updater adds the **Pull latest and restart sites**, **Rebuild current code** and `.env` controls. Install it on EC2 before starting Compose with its override. These commands start the panel in **Other** mode. Use `DIGEST_PROCESSING_METHOD=other` in `.env`.
 
@@ -32,7 +32,7 @@ For a panel without host maintenance, omit the installer and `compose.updater.ya
 | Method | What runs on EC2 |
 | --- | --- |
 | **Server** | The public site, SMTP on port 25, the mail queue, Email History and replies through Amazon SES. |
-| **Other** | The public site and admin panel. **Automatic** still shows the group address and **Manual** still formats `.eml` files in the browser. The mail queue, SMTP listener and SES client stay off. |
+| **Other** | The public site and admin panel. **Automatic** shows the digest email address and **Manual** formats `.eml` files in the browser. The mail queue, SMTP listener and SES client stay off. |
 
 ### Upgrade and start directly in Other
 
@@ -46,7 +46,7 @@ The installer's `manual` argument sets the fallback to **Other**. The saved **Pr
 
 ### Change the method in Admin
 
-1. In [Admin](https://bond-sdc.com/admin), open **System → Environment settings**. Choose **Server** or **Other** under **Processing Method**. Keep **Microsoft 365 digest group** set to the address users enter in SharePoint. Select **Save .env**.
+1. In [Admin](https://bond-sdc.com/admin), open **System → Environment settings**. Choose **Server** or **Other** under **Processing Method**. Set **Digest email address** to the address users enter in SharePoint. For the Bond Staff News shared mailbox, choose **Other** and enter `bondstaffnews@bond.edu.au`. Select **Save .env**.
 2. Refresh until the setting shows as saved. Under **Site updates**, select **Rebuild current code**. After the sites restart, **System → Digest Bot** shows the active method. Open the public site and check **Automatic** and **Manual**.
 
 The rebuild removes the SMTP port mapping in **Other** mode. The previous mail queue and archive stay on disk and are available again in **Server** mode. Restoring **Server** also requires its mail certificate, SES permissions and incoming mail routing. [Server mode setup](email-delivery.md)
@@ -81,7 +81,7 @@ Owner has every permission. People with **Role management** can edit roles and g
 - **Freeze** lets the active send finish and holds remaining jobs. Incoming SMTP can still queue mail while space is available. **Resume** starts processing the queue again.
 - **Careers at Bond** appends the article to automatic Staff News emails formatted on the selected day in Brisbane time. Wednesday is the default. **Save schedule** takes effect for newly formatted digests and records the change in **Admin Activity**. Use **Manage Careers at Bond schedule** in **Roles** to grant access.
 - **Pull latest and restart sites** fetches and fast-forwards both `main` checkouts, builds both images and waits for Compose startup checks. It stops if a checkout has tracked changes, uses a different remote or cannot fast-forward.
-- **Save .env** updates the processing method, certificate contact, digest group address and reboot instance ID. The host validates the resulting Compose configuration before replacing the file. **Rebuild current code** applies the saved values from your existing checkouts.
+- **Save .env** updates the processing method, certificate contact, digest email address and reboot instance ID. The host validates the resulting Compose configuration before replacing the file. **Rebuild current code** applies the saved values from your existing checkouts.
 - **Reload values from EC2** refreshes the fields after an edit in the terminal.
 
 Check **Admin Activity** under **System** for the latest 20 events. Site updates and rebuilds log the request and its final result, including failure details. For more detail on a failed request, inspect `sudo journalctl -u bond-sdc-admin.service -n 60 --no-pager`. If the host updater itself changes in a later release, rerun its installer from the new checkout.

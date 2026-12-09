@@ -308,13 +308,18 @@ test("Other skips mail configuration even when the delivery overlay is present",
   );
 });
 
-test("the website shows the group address in both processing modes", async (t) => {
+test("the website shows the Bond Staff News default and respects configured addresses", async (t) => {
   const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const other = loadConfig({
     DIGEST_PROCESSING_METHOD: "other",
     DIGEST_GROUP_ADDRESS: config.groupAddress,
   });
-  for (const current of [loadConfig({}), config, other]) {
+  const otherDefault = loadConfig({ DIGEST_GROUP_ADDRESS: "" });
+  for (const [current, address] of [
+    [otherDefault, "bondstaffnews@bond.edu.au"],
+    [config, config.groupAddress],
+    [other, config.groupAddress],
+  ]) {
     const web = createWebServer(current).listen(0, "127.0.0.1");
     await once(web, "listening");
     t.after(() => new Promise((resolve) => web.close(resolve)));
@@ -333,6 +338,10 @@ test("the website shows the group address in both processing modes", async (t) =
     );
     assert.equal(tabs[0].getAttribute("aria-current"), "page");
     assert.equal(document.getElementById("automatic-view").hidden, false);
+    assert.equal(
+      document.querySelector('label[for="group-address"]').textContent,
+      "Digest email address",
+    );
     assert.equal(document.getElementById("manual-view").hidden, true);
     const footer = document.querySelector("body > footer");
     assert.match(footer.textContent, /Author: Joshua Lavagna-Slater/);
@@ -340,9 +349,8 @@ test("the website shows the group address in both processing modes", async (t) =
     assert.equal(document.querySelector("header .home-link").href, "https://bond-sdc.com/");
     assert.equal((await fetch(base + "/healthz")).status, 200);
     const settings = await fetch(base + "/api/email");
-    if (current.groupAddress)
-      assert.deepEqual(await settings.json(), { groupAddress: current.groupAddress });
-    else assert.equal(settings.status, 404);
+    assert.equal(settings.status, 200);
+    assert.deepEqual(await settings.json(), { groupAddress: address });
     assert.equal((await fetch(base + "/api/email/requests/" + "0".repeat(32))).status, 404);
     assert.equal((await fetch(base + "/api/email/requests", { method: "POST" })).status, 404);
   }

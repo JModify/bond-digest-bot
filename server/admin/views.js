@@ -41,7 +41,7 @@ export const statuses = {
 };
 export const settingsFields = {
   ACME_EMAIL: "Certificate contact email",
-  DIGEST_GROUP_ADDRESS: "Microsoft 365 digest group",
+  DIGEST_GROUP_ADDRESS: "Digest email address",
   SDC_ADMIN_EC2_INSTANCE_ID: "EC2 instance ID",
 };
 
