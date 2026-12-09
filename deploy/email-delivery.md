@@ -94,7 +94,7 @@ sudo docker compose -f compose.yaml -f compose.delivery.yaml logs --tail=80 dige
 
 | What you see | What to check |
 | --- | --- |
-| **The Microsoft 365 group address is not configured** | Set `DIGEST_GROUP_ADDRESS` in `.env`, then recreate the Digest Bot container. |
+| **The digest email address is not configured** | Set `DIGEST_GROUP_ADDRESS` in `.env`, then recreate the Digest Bot container. |
 | Nothing reaches the group or bot | Ask Bond ITS to trace the message to the group and the external member. Check that the guest can receive the group’s mail, that `inbox.bond-sdc.com` has the right MX target, and that inbound TCP `25` is open. |
 | **Digest Bot could not authenticate the original sender** | Check the `Digest authentication rejected` log. It reports the From domain, SMTP envelope domain, DKIM selector results and SPF result. Inspect the final forwarded copy or ask Exchange administrators to trace it. |
 | DKIM `none` or `domain-mismatch` and SPF `domain-mismatch` | Ask the outbound email administrator to sign the guest copy for the original From domain. The SPF result is bound to the SMTP envelope domain. |
@@ -110,7 +110,7 @@ The bot replies to the authenticated `From` address. It records the Message-ID o
 
 ## Switch off EC2 mail processing
 
-Use **Other** in [Processing Method](admin.md#switch-the-processing-method) from the admin panel. For a terminal-only deployment, set `DIGEST_PROCESSING_METHOD=other` in `.env` and recreate the services with the base Compose file. Keep `DIGEST_GROUP_ADDRESS` to display the group address on the website.
+Use **Other** in [Processing Method](admin.md#switch-the-processing-method) from the admin panel. For a terminal-only deployment, set `DIGEST_PROCESSING_METHOD=other` in `.env` and recreate the services with the base Compose file. Set `DIGEST_GROUP_ADDRESS` to the digest intake address you want the website to display.
 
 ```bash
 sudo docker compose up -d --build --force-recreate --wait

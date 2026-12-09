@@ -5,6 +5,7 @@ import { normaliseAddress } from "../dist/core/mailbox.js";
 
 export const processingMethodLabels = Object.freeze({ server: "Server", other: "Other" });
 
+const defaultExternalIntakeAddress = "bondstaffnews@bond.edu.au";
 const hostnamePattern = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
 const list = (value) =>
   (value ?? "")
@@ -53,8 +54,11 @@ export function loadConfig(env = process.env) {
   if (emailDeliveryEnabled && !mailConfigured) {
     throw new Error("Server processing requires compose.delivery.yaml.");
   }
-  // The website can show the group address without opening the mail database or SMTP listener.
-  const groupAddress = normaliseAddress(env.DIGEST_GROUP_ADDRESS).toLowerCase();
+  // Other processing can display the shared mailbox before any SMTP settings are provided.
+  const intakeAddress =
+    env.DIGEST_GROUP_ADDRESS?.trim() ||
+    (emailDeliveryEnabled ? "" : defaultExternalIntakeAddress);
+  const groupAddress = normaliseAddress(intakeAddress).toLowerCase();
   const webConfig = {
     origin: origin.origin,
     processingMethod,
@@ -65,7 +69,7 @@ export function loadConfig(env = process.env) {
   if (!emailDeliveryEnabled) return webConfig;
 
   if (!groupAddress)
-    throw new Error("Set DIGEST_GROUP_ADDRESS to the Microsoft 365 group email address.");
+    throw new Error("Set DIGEST_GROUP_ADDRESS to the digest intake email address.");
   const inboxDomain = hostname(
     env.DIGEST_INBOX_DOMAIN ?? "inbox.bond-sdc.com",
     "DIGEST_INBOX_DOMAIN",
